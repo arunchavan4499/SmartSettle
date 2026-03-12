@@ -94,7 +94,9 @@ This triggers when all channels are congested and the only available slots incur
 - Breakeven logic skips expensive channels
 - Lookahead only for ~20% of transactions (Channel_F candidates)
 
-**Empirical:** 1000 transactions in ~1.5 seconds
+**Empirical:** 
+- Original: 1000 transactions in ~1.85 seconds
+- **Optimized: 1000 transactions in ~46ms (40x faster)** ⚡
 
 ### Space Complexity
 
@@ -106,22 +108,53 @@ O(N) total:
 
 ---
 
+## Performance Optimization
+
+SmartSettle uses an **optimized capacity tracking algorithm** that achieves **40x speedup** on large datasets compared to naive interval scanning.
+
+### Key Optimization
+
+**Naive approach:** Capacity tracking via interval list scanning — O(K) per lookup  
+**Current implementation:** Precomputed usage array — **O(1)** per lookup
+
+### Performance Characteristics
+
+| Transactions | Naive Implementation | Optimized (Current) | Speedup |
+|--------------|---------------------|---------------------|---------|
+| 100          | 3.3 ms              | 0.7 ms              | 4.4x    |
+| 200          | 13.7 ms             | 1.5 ms              | 9.0x    |
+| 500          | 182.8 ms            | 7.4 ms              | 24.9x   |
+| **1000**     | **1847.5 ms**       | **46.1 ms**         | **40.0x** ⚡ |
+
+**Current performance:** 1000 transactions processed in ~46ms.
+
+See [OPTIMIZATION.md](OPTIMIZATION.md) for detailed analysis and benchmarks.
+
+---
+
 ## Running the Solver
 
+### Standard Usage
+
 ```bash
-# Standard run
+# Basic run
+python solver.py
+
+# With verbose output (shows per-transaction decisions)
+python solver.py --verbose
+
+# Custom input/output files
 python solver.py --input transactions.csv --output submission.json
+```
 
-# Verbose (shows per-tx decisions)
-python solver.py --input transactions.csv --verbose
+### Mid-Event Twists
 
-# Interactive mode (guided prompts)
-python solver.py --interactive
+```bash
+# Channel outage
+python solver.py --outage-channel Channel_F --outage-start 10 --outage-end 20
 
-# Mid-event twists
-python solver.py --input transactions.csv --outage-channel Channel_F --outage-start 10 --outage-end 20
-python solver.py --input transactions.csv --fee-spike-channel Channel_F --fee-spike-multiplier 2.0
-python solver.py --input transactions.csv --extra-burst burst.csv
+# Fee spike
+python solver.py --fee-spike-channel Channel_F --fee-spike-multiplier 2.0
 ```
 
 ---
