@@ -1,3 +1,37 @@
-.github/
-.venv/
+# Python
 __pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+.venv/
+venv/
+ENV/
+env/
+
+# Node
+node_modules/
+frontend/dist/
+frontend/build/
+*.log
+npm-debug.log*
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Project specific
+*.csv
+!transactions.csv
+submission*.json
+temp_*.csv
+test_*.csv
+
+# GitHub (if you want to keep copilot-instructions private)
+# .github/
